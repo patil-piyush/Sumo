@@ -1,39 +1,35 @@
 # 12. Testing and Evaluation
 
 ## Test layers
-- **Unit:** pure logic (parsing, policies, taste summarization, memory read/write)
-- **Contract:** Spotify module against recorded fixtures and a mock server; provider adapters against recorded responses
-- **Golden commands:** utterance -> expected tool call(s) and arguments; runs against the real agent with each provider
-- **Integration:** real Spotify account on a test run (manual or opt-in), real Ollama
-- **Voice:** recorded audio samples; wake/false-trigger tests
-- **UI:** component tests and a short manual checklist per release
+- **Unit:** pure logic, provider adapters (`httpx.MockTransport`), Spotify client, tool wrappers, LangGraph guardrails (`tests/unit/`)
+- **Contract:** opt-in live Spotify API checks (`tests/contract/test_spotify_live.py`, run with `pytest -m live`)
+- **Golden commands:** 36 utterances -> expected tool calls, actions, forbidden tools, and reply checks (`tests/golden_commands/cases.json`, runner `scripts/run_golden.py`)
+- **Integration (opt-in):** `--mode live` runs only safe read/refusal/unknown-song categories against real Spotify
+- **Voice:** recorded audio samples and wake/false-trigger tests (Phase 5)
+- **UI:** component tests (Phase 4)
 
-## Golden command suite
-- 30-40 commands in Phase 2, growing over time
-- Categories: play (song/artist/album/playlist), transport, volume, shuffle, queue, like, playlist add/remove, playlist creation (mood/taste, with and without size), ambiguous names, Hindi/Marathi titles, noisy phrasing, unsupported requests, error cases
-- Each case lists: input, expected tool(s), expected arguments (or acceptable set), whether a clarifying question is expected
-- Stored in tests/golden_commands as data files
+## Golden command suite (Phase 2 — 36 cases)
+Categories covered in `tests/golden_commands/cases.json`:
+- Playback controls (`pause`, `resume`, `next`, `previous`, `shuffle_on`, `shuffle_off`)
+- Volume (absolute and relative), now playing, queue read
+- Search and play (track, album, artist, playlist)
+- Ambiguous song (must ask clarifying question, must not call `play`)
+- Unknown song (must not invent URI or claim playback started)
+- Error scenarios: no active device, already paused, already playing, no previous track (`RestrictionViolatedError`), Premium required, rate limited, quota exceeded
+- Queue add, like/unlike current track, playlist list/read, vague playlist removal (confirmation policy)
+- Multi-step command (play playlist + enable shuffle)
+- Typos and romanized Hindi/Marathi titles (`Tum Hi Ho`, `Zingaat from Sairat`)
+- Non-music refusals (weather, coding)
 
-## Metrics
-- Correct tool rate
-- Correct arguments rate
-- Unneeded-question rate
-- Hallucinated-track rate (target zero after resolution step)
-- Playlist valid-track rate (target at least 80%)
-- Turn latency (p50/p95)
-- Provider comparison table kept in the repo
+## Acceptance target
+- **Phase 2 target (owner-approved):** >= **85%** pass rate on the chosen local Ollama model with mocked Spotify.
+- CI baseline (`FakeProvider` + mocked Spotify): **36/36 (100%)** via `tests/unit/test_golden_mock.py`.
 
-## Playlist quality checks
-- Duplicates, wrong language, wrong artist
-- Matches requested size
-- Includes new songs only when enabled
-- Reviewed manually on a sample of prompts per phase
+## Evaluation reports
+- Saved as JSON under `docs/evals/` with date, mode, provider, model, pass rate, p50/p95 latency, failure categories, and per-case outcomes.
 
-## CI
-- Lint, type check, unit and contract tests on every push
-- Golden suite on demand (needs a model), results published as artifacts
-
-## Definition of done per phase
-- Acceptance criteria in docs/13 met
-- Tests added for new behavior
-- Docs and decisions log updated
+## CI checks
+- `ruff check .` and `ruff format --check .`
+- `mypy` (`strict = true`)
+- `pytest` (excludes `@pytest.mark.live` by default)
+- Pre-commit secret scanner (`scripts/check_secrets.py`)

@@ -1,40 +1,37 @@
 # 08. LLM Providers
 
-## Provider interface (contract)
-- Accepts: messages, tool schemas, generation settings
-- Returns: assistant text and/or tool calls in one normalized format
-- Capabilities flags: supports tool calling, streaming, structured output, max context
-- Errors normalized: auth, rate limit, timeout, model unavailable, malformed tool call
+## Provider interface (contract, ADR-018)
+- `LLMProvider` protocol in `src/providers/base.py`
+- Accepts: normalized `Message` sequence, `ToolDefinition` schemas, `GenerationConfig` (`temperature`, `num_ctx`, `timeout_seconds`, `max_tokens`, `think`)
+- Returns: `ChatResponse` (`content`, `tool_calls`, `model`, `latency_ms`, token counts)
+- Capabilities flags: `supports_tool_calling`, `supports_streaming`, `supports_structured_output`, `max_context_tokens`
+- Normalized errors (`src/providers/errors.py`): `ProviderUnavailableError`, `ModelNotFoundError`, `ProviderTimeoutError`, `ProviderRateLimitError`, `ProviderAuthError`, `MalformedToolCallError`
 
 ## Adapters
-- Ollama (default, local)
-- OpenAI
-- Gemini
-- Claude
-- Each adapter lives in src/providers and contains all provider-specific formatting
+- `FakeProvider` (`src/providers/fake.py`): deterministic scripted provider for unit tests and CI golden runs
+- `OllamaProvider` (`src/providers/ollama.py`): local REST adapter via `httpx` (`/api/tags`, `/api/chat` with `stream: false` and OpenAI-compatible `tools` schema)
+- Cloud adapters (OpenAI, Gemini, Claude) deferred to Phase 6
 
-## Ollama sizing for the owner's laptop (6 GB VRAM, 16 GB RAM)
-- Choose a model that supports tool calling
-- 7-8B class at 4-bit quantization is the practical ceiling for the GPU; 3-4B models are the fallback if latency or VRAM is a problem
-- Model choice is made from the current Ollama library at the start of Phase 2 and recorded in the decisions log
-- Small local models are less reliable at tool calling: keep tool schemas simple, fewer tools per turn, and measure with the golden suite
+## Ollama sizing & shortlist (6 GB VRAM, 16 GB RAM, RTX 4050 Laptop)
+Verified against `ollama.com/library` cards on 2026-12-20. No model is selected yet; final choice follows the live golden suite comparison (ADR-020):
+
+| Model Tag | Download Size | Tool Calling | License | Expected VRAM w/ ctx | Role |
+|---|---|---|---|---|---|
+| `qwen3:4b` | ~2.5-3.0 GB | Yes (toggleable thinking) | Apache-2.0 | ~4-5 GB | Strongest quality candidate |
+| `phi4-mini` | ~2.5 GB (3.8B) | Yes | MIT | ~3.5-4.5 GB | Compact reasoning candidate |
+| `llama3.2:3b` | ~2.0 GB | Yes | Llama 3.2 License | ~3-4 GB | Fast lightweight fallback |
+| `granite3.3:2b` | ~1.5 GB | Yes | Apache-2.0 | ~2.5-3 GB | Maximum VRAM headroom |
+
+*(Excluded `qwen2.5:3b` due to its non-commercial Qwen Research License.)*
 
 ## Settings
-- Active provider and model
-- API key per provider (stored securely, never logged)
-- Timeout, temperature (low by default for tool use)
-- "Fallback provider" option (for example local first, cloud if local fails): optional
+- Active provider and model (`OLLAMA_HOST` default `http://127.0.0.1:11434`)
+- Context size (`num_ctx=4096` default to leave VRAM headroom for Spotify and future voice pipeline)
+- Timeout (`60s` default), temperature (`0.1` default for tool calling)
 
 ## Switching semantics
 - Switch applies to the next turn
-- In-flight turn finishes with the old provider
-- Memory unaffected (docs/07)
-- If the selected provider lacks tool calling, show a warning and block selection for agent use
-
-## Costs and quotas
-- Local model: free, uses GPU
-- Cloud providers: user's own keys and billing
-- The owner has a Google AI Plus plan; **VERIFY** whether it includes any Gemini API usage (consumer subscriptions are generally billed separately from API usage) and check Google AI Studio free-tier limits before relying on them
+- Memory is completely independent of provider format (ADR-007, docs/07)
 
 ## Testing
-- Same golden suite runs against each adapter; results tracked in a comparison table in the repo
+- Same golden suite (`scripts/run_golden.py`) runs against every shortlisted model; reports saved in `docs/evals/`.

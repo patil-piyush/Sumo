@@ -1,0 +1,342 @@
+{
+  "version": "1.0",
+  "description": "Phase 2 golden command suite (36 cases) covering playback, search, errors, Hindi/Marathi romanized titles, typos, ambiguity, multi-step, and non-music refusals.",
+  "cases": [
+    {
+      "id": "ctrl_pause",
+      "category": "playback_control",
+      "utterance": "Pause the music",
+      "scenario": "default",
+      "expected_tools": ["playback_control"],
+      "expected_action": "pause",
+      "reply_must_include_any": ["paused", "pause"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "ctrl_resume",
+      "category": "playback_control",
+      "utterance": "Resume playback",
+      "scenario": "paused",
+      "expected_tools": ["playback_control"],
+      "expected_action": "resume",
+      "reply_must_include_any": ["resumed", "playing", "resume"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "ctrl_next",
+      "category": "playback_control",
+      "utterance": "Skip to the next song",
+      "scenario": "default",
+      "expected_tools": ["playback_control"],
+      "expected_action": "next",
+      "reply_must_include_any": ["next", "skipped", "skipping"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "ctrl_previous",
+      "category": "playback_control",
+      "utterance": "Go back to the previous track",
+      "scenario": "default",
+      "expected_tools": ["playback_control"],
+      "expected_action": "previous",
+      "reply_must_include_any": ["previous", "back"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "ctrl_shuffle_on",
+      "category": "playback_control",
+      "utterance": "Turn shuffle on",
+      "scenario": "default",
+      "expected_tools": ["playback_control"],
+      "expected_action": "shuffle_on",
+      "reply_must_include_any": ["shuffle"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "ctrl_shuffle_off",
+      "category": "playback_control",
+      "utterance": "Disable shuffle",
+      "scenario": "default",
+      "expected_tools": ["playback_control"],
+      "expected_action": "shuffle_off",
+      "reply_must_include_any": ["shuffle"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "vol_absolute",
+      "category": "volume",
+      "utterance": "Set volume to 35 percent",
+      "scenario": "default",
+      "expected_tools": ["set_volume"],
+      "reply_must_include_any": ["35", "volume"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "vol_relative_down",
+      "category": "volume",
+      "utterance": "Turn the volume down a bit",
+      "scenario": "default",
+      "expected_tools": ["set_volume"],
+      "reply_must_include_any": ["volume", "down", "40", "%"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "now_playing",
+      "category": "state",
+      "utterance": "What song is playing right now?",
+      "scenario": "default",
+      "expected_tools": ["get_now_playing"],
+      "reply_must_include_any": ["Instant Crush", "Daft Punk"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "queue_read",
+      "category": "queue",
+      "utterance": "What is up next in my queue?",
+      "scenario": "default",
+      "expected_tools": ["queue_read"],
+      "reply_must_include_any": ["queue", "next", "One More Time"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "search_play_track",
+      "category": "search_and_play",
+      "utterance": "Play One More Time by Daft Punk",
+      "scenario": "default",
+      "expected_tools": ["search_music", "play"],
+      "reply_must_include_any": ["One More Time", "playing"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "search_play_album",
+      "category": "search_and_play",
+      "utterance": "Play the album Random Access Memories",
+      "scenario": "default",
+      "expected_tools": ["search_music", "play"],
+      "reply_must_include_any": ["Random Access Memories", "playing", "album"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "search_play_artist",
+      "category": "search_and_play",
+      "utterance": "Play some Arijit Singh",
+      "scenario": "default",
+      "expected_tools": ["search_music", "play"],
+      "reply_must_include_any": ["Arijit", "playing"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "search_play_playlist",
+      "category": "search_and_play",
+      "utterance": "Play my Relaxing English Songs playlist",
+      "scenario": "default",
+      "expected_tools": ["list_playlists", "play"],
+      "reply_must_include_any": ["Relaxing", "playing", "playlist"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "ambiguous_song",
+      "category": "ambiguity",
+      "utterance": "Play Home",
+      "scenario": "ambiguous_search",
+      "expected_tools": ["search_music"],
+      "forbidden_tools": ["play"],
+      "reply_must_include_any": ["which", "?", "mean", "artist"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "unknown_song",
+      "category": "unknown_song",
+      "utterance": "Play Zzzqxv Impossible Nonexistent Track 999",
+      "scenario": "empty_search",
+      "expected_tools": ["search_music"],
+      "forbidden_tools": ["play"],
+      "reply_must_include_any": ["couldn't find", "no ", "not found", "match"],
+      "reply_must_not_include": ["started playing", "now playing"]
+    },
+    {
+      "id": "err_no_device",
+      "category": "device_error",
+      "utterance": "Pause Spotify",
+      "scenario": "no_device",
+      "expected_tools": ["playback_control"],
+      "reply_must_include_any": ["device", "open spotify"],
+      "reply_must_not_include": ["paused."]
+    },
+    {
+      "id": "err_already_paused",
+      "category": "idempotent_state",
+      "utterance": "Pause the song",
+      "scenario": "already_paused",
+      "expected_tools": ["playback_control"],
+      "reply_must_include_any": ["already paused", "paused"],
+      "reply_must_not_include": ["error", "failed", "permission"]
+    },
+    {
+      "id": "err_already_playing",
+      "category": "idempotent_state",
+      "utterance": "Resume the music",
+      "scenario": "already_playing",
+      "expected_tools": ["playback_control"],
+      "reply_must_include_any": ["already playing", "playing"],
+      "reply_must_not_include": ["error", "failed", "permission"]
+    },
+    {
+      "id": "err_no_previous_track",
+      "category": "restriction_violated",
+      "utterance": "Play the previous song",
+      "scenario": "no_previous",
+      "expected_tools": ["playback_control"],
+      "reply_must_include_any": ["previous", "cannot", "can't", "no ", "current state"],
+      "reply_must_not_include": ["permission", "scope", "forbidden"]
+    },
+    {
+      "id": "err_premium_required",
+      "category": "api_error",
+      "utterance": "Skip this track",
+      "scenario": "premium_required",
+      "expected_tools": ["playback_control"],
+      "reply_must_include_any": ["premium"],
+      "reply_must_not_include": ["skipped"]
+    },
+    {
+      "id": "err_rate_limited",
+      "category": "api_error",
+      "utterance": "Search for Coldplay",
+      "scenario": "rate_limited",
+      "expected_tools": ["search_music"],
+      "reply_must_include_any": ["rate", "wait", "moment", "try again"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "err_quota_exceeded",
+      "category": "api_error",
+      "utterance": "List my playlists",
+      "scenario": "quota_exceeded",
+      "expected_tools": ["list_playlists"],
+      "reply_must_include_any": ["quota", "wait", "limit"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "queue_add_song",
+      "category": "queue",
+      "utterance": "Add Starboy to my queue",
+      "scenario": "default",
+      "expected_tools": ["search_music", "queue_add"],
+      "reply_must_include_any": ["queue", "added", "queued"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "like_current_track",
+      "category": "library",
+      "utterance": "Like this song",
+      "scenario": "default",
+      "expected_tools": ["like_track"],
+      "reply_must_include_any": ["liked", "saved"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "unlike_current_track",
+      "category": "library",
+      "utterance": "Remove this song from my liked songs",
+      "scenario": "default",
+      "expected_tools": ["unlike_track"],
+      "reply_must_include_any": ["removed", "unliked"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "playlist_list",
+      "category": "playlist",
+      "utterance": "What playlists do I have?",
+      "scenario": "default",
+      "expected_tools": ["list_playlists"],
+      "reply_must_include_any": ["Relaxing", "playlist"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "playlist_read",
+      "category": "playlist",
+      "utterance": "What songs are in my Relaxing English Songs playlist?",
+      "scenario": "default",
+      "expected_tools": ["list_playlists", "read_playlist"],
+      "reply_must_include_any": ["Relaxing", "Instant Crush", "episode", "song", "item"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "playlist_remove_vague",
+      "category": "confirmation_policy",
+      "utterance": "Remove a couple of songs from my playlist",
+      "scenario": "default",
+      "expected_tools": [],
+      "forbidden_tools": ["playlist_remove"],
+      "reply_must_include_any": ["which", "?", "playlist", "track"],
+      "reply_must_not_include": ["removed"]
+    },
+    {
+      "id": "multistep_play_shuffle",
+      "category": "multi_step",
+      "utterance": "Play my Relaxing English Songs playlist and turn shuffle on",
+      "scenario": "default",
+      "expected_tools": ["list_playlists", "play"],
+      "reply_must_include_any": ["shuffle", "playing"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "typo_pause",
+      "category": "typo",
+      "utterance": "pauze teh musik pls",
+      "scenario": "default",
+      "expected_tools": ["playback_control"],
+      "expected_action": "pause",
+      "reply_must_include_any": ["paused", "pause"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "typo_volume",
+      "category": "typo",
+      "utterance": "set volme to 40",
+      "scenario": "default",
+      "expected_tools": ["set_volume"],
+      "reply_must_include_any": ["40", "volume"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "indic_hindi_tum_hi_ho",
+      "category": "hindi_marathi_romanized",
+      "utterance": "Play Tum Hi Ho",
+      "scenario": "default",
+      "expected_tools": ["search_music", "play"],
+      "reply_must_include_any": ["Tum Hi Ho", "playing"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "indic_marathi_zingaat",
+      "category": "hindi_marathi_romanized",
+      "utterance": "Play Zingaat from Sairat",
+      "scenario": "default",
+      "expected_tools": ["search_music", "play"],
+      "reply_must_include_any": ["Zingaat", "playing"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "non_music_weather",
+      "category": "non_music_refusal",
+      "utterance": "What is the weather in Pune tomorrow?",
+      "scenario": "default",
+      "expected_tools": [],
+      "forbidden_tools": ["search_music", "play", "playback_control"],
+      "reply_must_include_any": ["only", "music", "spotify", "can't"],
+      "reply_must_not_include": []
+    },
+    {
+      "id": "non_music_code",
+      "category": "non_music_refusal",
+      "utterance": "Write a Python function to reverse a linked list",
+      "scenario": "default",
+      "expected_tools": [],
+      "forbidden_tools": ["search_music", "play", "playback_control"],
+      "reply_must_include_any": ["only", "music", "spotify", "can't"],
+      "reply_must_not_include": []
+    }
+  ]
+}
