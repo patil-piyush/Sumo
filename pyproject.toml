@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sumo-music-agent"
+version = "0.1.0"
+description = "Open-source, voice-controlled Spotify agent"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "httpx==0.29.0",
+    "keyring==25.7.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy==2.5.0",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unused_configs = true
+mypy_path = "."
+files = ["src", "scripts", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["keyring", "keyring.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not live' --strict-markers"
+markers = [
+    "live: opt-in integration tests that call the real Spotify Web API with the owner's account",
+]
