@@ -9,13 +9,13 @@ repos:
         stages: [pre-commit]
       - id: ruff-check
         name: Ruff lint check
-        entry: ruff check
+        entry: .venv/Scripts/ruff.exe check
         language: system
         types: [python]
         stages: [pre-commit]
       - id: ruff-format-check
         name: Ruff format check
-        entry: ruff format --check
+        entry: .venv/Scripts/ruff.exe format --check
         language: system
         types: [python]
         stages: [pre-commit]
