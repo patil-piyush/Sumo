@@ -22,8 +22,10 @@ One file per decision. Status values:
 | 011 | LangGraph-style agent framework | Accepted (owner goal; framework delegated) |
 | 012 | New-songs discovery default and toggle | Accepted (owner) |
 | 013 | English voice first, multilingual later | Accepted (owner) |
-| 014 | License choice | Proposed |
+| 014 | License choice (MIT) | Accepted (owner) |
 | 015 | Open source with no multi-user accounts | Accepted (owner) |
+| 016 | HTTP client library (httpx) | Accepted (delegated) |
+| 017 | Token storage (keyring / OS credential store) | Accepted (delegated) |
 
 ## Template
 - Title, Date, Status

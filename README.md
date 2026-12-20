@@ -2,9 +2,9 @@
 
 An open-source, voice-controlled AI agent for Spotify: "Alexa, but only for music."
 
-- **Status:** Planning complete, Phase 0 not started (as of 2026-12-20)
+- **Status:** Phase 0 complete; Phase 1 awaiting live owner verification & interface review (as of 2026-12-20)
 - **Owner:** Piyush Patil
-- **License:** TBD (MIT or Apache-2.0, see decision log)
+- **License:** MIT (see [LICENSE](LICENSE) and ADR-014)
 - **Platform (v1):** Windows laptop, desktop app. Raspberry Pi and phone later.
 
 ## What it does (v1)
@@ -42,11 +42,24 @@ An open-source, voice-controlled AI agent for Spotify: "Alexa, but only for musi
 ## Folder layout
 - docs/ : all planning and design documents
 - engineering/ : technical specifications used while building
-- src/ : implementation (empty skeleton, each folder has a README of its responsibility)
+- src/ : implementation (`config.py`, `spotify/` in Phase 1; other folders remain skeletons)
 - ui/ : React frontend (empty skeleton)
-- tests/ : test layers
+- tests/ : test layers (`unit/`, `contract/`, `golden_commands/`, `voice/`)
 - config/ : example configuration
-- scripts/ : helper scripts (empty)
+- scripts/ : helper scripts (`hello.py`, `check_secrets.py`, `spotify_cli.py`)
+
+## Quick start (Phase 0, Windows PowerShell)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+pre-commit install
+Copy-Item .env.example .env
+# Edit .env and set SPOTIFY_CLIENT_ID (keep SPOTIFY_REDIRECT_URI=http://127.0.0.1:8765/callback)
+python scripts/hello.py
+```
+
+See [engineering/dev-setup.md](engineering/dev-setup.md) for Spotify Developer Dashboard setup instructions.
 
 ## Conventions
 - Items marked **VERIFY** depend on Spotify or third-party behavior that changes often; re-check at the start of each phase.

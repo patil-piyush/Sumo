@@ -4,21 +4,21 @@ Sizes: S = a few days, M = 1-2 weeks, L = 2+ weeks (rough, part-time). No fixed 
 Rule: do not start a phase until the previous phase's acceptance criteria pass.
 
 ## Phase 0: Foundations (S)
-- [ ] Repo created, structure from engineering/repo-structure.md
-- [ ] License chosen (ADR-014)
-- [ ] Spotify developer app created under the Premium account
-- [ ] Config system, `.env.example`, secrets git-ignored
-- [ ] README skeleton, decisions log in place
-- [ ] Confirm Spotify redirect URI rules (**VERIFY**)
+- [x] Repo created, structure from engineering/repo-structure.md
+- [x] License chosen (ADR-014)
+- [x] Spotify developer app created under the Premium account
+- [x] Config system, `.env.example`, secrets git-ignored
+- [x] README skeleton, decisions log in place
+- [x] Confirm Spotify redirect URI rules (**VERIFY**)
 - Acceptance: fresh clone plus documented steps reaches a hello script; no secrets in git history
 
 ## Phase 1: Spotify control layer (M)
-- [ ] OAuth PKCE login, token storage, automatic refresh
-- [ ] Device discovery and clear no-device error
-- [ ] Typed wrapper: search, play, pause, resume, next, previous, volume, shuffle
-- [ ] Queue add, like/save, playlist list/create/add/remove/read, top items, recently played
+- [x] OAuth PKCE login, token storage, automatic refresh
+- [x] Device discovery and clear no-device error
+- [x] Typed wrapper: search, play, pause, resume, next, previous, volume, shuffle
+- [x] Queue add, like/save, playlist list/create/add/remove/read, top items, recently played
 - [ ] Verify current endpoint availability and limits (**VERIFY** list in docs/04)
-- [ ] Error taxonomy and rate-limit handling
+- [x] Error taxonomy and rate-limit handling
 - Acceptance: a CLI script exercises every capability on the owner's account; premium-lapse and no-device errors are readable
 - Review gate: share the wrapper's function list for interface review
 
