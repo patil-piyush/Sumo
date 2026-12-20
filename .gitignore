@@ -1,0 +1,11 @@
+.env
+*.db
+*.sqlite
+data/
+models/
+__pycache__/
+node_modules/
+.venv/
+dist/
+build/
+*.log
