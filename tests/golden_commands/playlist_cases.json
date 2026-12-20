@@ -1,0 +1,168 @@
+{
+  "version": "1.0",
+  "description": "Phase 3 playlist quality evaluation suite (18 prompts covering moods, activities, genres, Hindi/Marathi/English mixes, taste-based, size specified and unspecified).",
+  "cases": [
+    {
+      "id": "pl_mood_chill_english",
+      "category": "mood",
+      "prompt": "Late night chill English indie songs",
+      "size": 10,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_mood_rainy_bollywood",
+      "category": "mood",
+      "prompt": "Rainy evening Bollywood acoustic tracks",
+      "size": 10,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_mood_happy_upbeat",
+      "category": "mood",
+      "prompt": "Feel-good sunny morning pop hits",
+      "size": 8,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_activity_workout",
+      "category": "activity",
+      "prompt": "High energy gym workout hip-hop and EDM",
+      "size": 12,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_activity_coding_focus",
+      "category": "activity",
+      "prompt": "Deep focus instrumental music for coding",
+      "size": 10,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_activity_roadtrip",
+      "category": "activity",
+      "prompt": "Long highway road trip singalong classics",
+      "size": 12,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_activity_sleep",
+      "category": "activity",
+      "prompt": "Soft ambient songs to wind down before sleep",
+      "size": 8,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_genre_synthwave",
+      "category": "genre",
+      "prompt": "Retro 80s synthwave and electronic",
+      "size": 8,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_genre_classic_rock",
+      "category": "genre",
+      "prompt": "Classic rock guitar anthems",
+      "size": 10,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_genre_lofi",
+      "category": "genre",
+      "prompt": "Relaxed lo-fi study beats",
+      "size": 8,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_mix_hindi_english",
+      "category": "multilingual",
+      "prompt": "Mellow mix of Hindi romantic songs and English soft pop",
+      "size": 10,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_mix_marathi_hindi",
+      "category": "multilingual",
+      "prompt": "Upbeat Marathi party songs mixed with Bollywood dance tracks",
+      "size": 10,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_mix_marathi_melodies",
+      "category": "multilingual",
+      "prompt": "Soulful Marathi melodies by Ajay-Atul and Shreya Ghoshal",
+      "size": 8,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_mix_trilingual",
+      "category": "multilingual",
+      "prompt": "Evening drive mix of English, Hindi, and Marathi favorites",
+      "size": 12,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_taste_discovery_on",
+      "category": "taste",
+      "prompt": "A playlist based on my taste with new songs mixed in",
+      "size": 10,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_taste_familiar_only",
+      "category": "taste",
+      "prompt": "A comfort playlist using only familiar songs I already listen to",
+      "size": 5,
+      "explicit_request": true,
+      "new_songs_enabled": false,
+      "expected_status": "created"
+    },
+    {
+      "id": "pl_size_unspecified",
+      "category": "policy_size",
+      "prompt": "Make me a cozy Sunday morning playlist",
+      "size": null,
+      "explicit_request": true,
+      "new_songs_enabled": true,
+      "expected_status": "needs_size"
+    },
+    {
+      "id": "pl_suggested_needs_approval",
+      "category": "policy_approval",
+      "prompt": "Suggested evening jazz playlist",
+      "size": 8,
+      "explicit_request": false,
+      "new_songs_enabled": true,
+      "expected_status": "needs_approval"
+    }
+  ]
+}

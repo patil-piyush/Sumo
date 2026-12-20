@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from src.agent.fast_path import match_fast_path
 from src.agent.policy import MALFORMED_TOOL_RETRY_PROMPT, build_system_prompt
 from src.agent.tools import ToolResult, ToolSpec
+from src.memory import MemoryRetriever, MemoryService
 from src.providers import (
     GenerationConfig,
     LLMProvider,
@@ -80,6 +81,8 @@ class MusicAgent:
         max_steps: int = 6,
         generation_config: GenerationConfig | None = None,
         enable_fast_path: bool = True,
+        memory: MemoryService | None = None,
+        retriever: MemoryRetriever | None = None,
     ) -> None:
         self._provider = provider
         self._tools = dict(tools)
@@ -87,6 +90,8 @@ class MusicAgent:
         self._max_steps = max(1, max_steps)
         self._generation_config = generation_config
         self._enable_fast_path = enable_fast_path
+        self._memory = memory
+        self._retriever = retriever
         self._graph: Any = self._compile_graph()
 
     @property
@@ -306,6 +311,26 @@ class MusicAgent:
                 reply = "Sorry, I couldn't complete that request."
         return {"reply": reply}
 
+    def _log_turn(self, user_text: str, turn: AgentTurnResult) -> None:
+        if self._memory is None:
+            return
+        try:
+            self._memory.log_command(
+                utterance=user_text,
+                provider=turn.provider,
+                model=turn.model,
+                tool_calls=[
+                    {"name": tc.name, "arguments": tc.arguments, "ok": tc.result.ok}
+                    for tc in turn.tool_calls
+                ],
+                outcome="failure" if turn.error_code else "success",
+                error_code=turn.error_code,
+                latency_ms=turn.latency_ms,
+            )
+        except ValueError:
+            # Never crash a turn if the utterance contained secret-like text rejected by memory.
+            return
+
     def run_turn(
         self,
         user_text: str,
@@ -323,7 +348,7 @@ class MusicAgent:
                 spec = self._tools[intent.tool_name]
                 result = spec.handler(intent.arguments)
                 latency_ms = (time.perf_counter() - started) * 1000.0
-                return AgentTurnResult(
+                fp_turn = AgentTurnResult(
                     reply=result.message,
                     tool_calls=(
                         ExecutedToolCall(
@@ -339,6 +364,12 @@ class MusicAgent:
                     error_code=result.error_code,
                     fast_path=True,
                 )
+                self._log_turn(user_text, fp_turn)
+                return fp_turn
+
+        effective_memory = memory_context
+        if not effective_memory and self._retriever is not None:
+            effective_memory = self._retriever.build_context(user_text)
 
         messages = [m for m in history if m.role != "system"]
         messages.append(Message(role="user", content=user_text))
@@ -354,7 +385,7 @@ class MusicAgent:
             "reply": "",
             "error_code": None,
             "halted_reason": None,
-            "memory_context": memory_context,
+            "memory_context": effective_memory,
             "playback_context": playback_context,
             "done": False,
         }
@@ -362,7 +393,7 @@ class MusicAgent:
         final_state: _AgentState = self._graph.invoke(initial_state)
         latency_ms = (time.perf_counter() - started) * 1000.0
 
-        return AgentTurnResult(
+        turn = AgentTurnResult(
             reply=final_state["reply"],
             tool_calls=tuple(final_state["executed_tools"]),
             steps=final_state["steps"],
@@ -373,3 +404,5 @@ class MusicAgent:
             halted_reason=final_state["halted_reason"],
             fast_path=False,
         )
+        self._log_turn(user_text, turn)
+        return turn

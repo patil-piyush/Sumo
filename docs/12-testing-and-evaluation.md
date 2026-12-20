@@ -30,6 +30,12 @@ Categories covered in `tests/golden_commands/cases.json`:
   - `llama3.2:3b`: 22/36 (61.11%) LLM-only / 24/36 (66.67%) fast-path (`p50=634.7ms`).
   - `granite3.3:2b`: 4/36 (11.11%); `phi4-mini`: 2/36 (5.56%).
 
+## Playlist quality evaluation (Phase 3 — 18 prompts)
+- Stored in `tests/golden_commands/playlist_cases.json` and run via `scripts/run_playlist_eval.py`.
+- Covers moods, activities, genres, Hindi/Marathi/English mixes, taste-based (new-songs on/off), unspecified size (`needs_size`), and suggested playlist (`needs_approval`).
+- Measures average valid-track rate (acceptance target: **>= 80%**), size accuracy, duplicates removed, and latency.
+- Cleanup helper for live runs: `scripts/list_test_playlists.py` lists private `Sumo Eval:` playlists for manual deletion (Spotify Web API cannot hard-delete playlists).
+
 ## Evaluation reports
 - Saved as JSON under `docs/evals/` with date, mode, provider, model, pass rate, p50/p95 latency, failure categories, and per-case outcomes.
 

@@ -2,7 +2,7 @@
 
 An open-source, voice-controlled AI agent for Spotify: "Alexa, but only for music."
 
-- **Status:** Phase 0 complete; Phase 1 awaiting live owner verification & interface review (as of 2026-12-20)
+- **Status:** Phase 0–2 complete (`phase-2-complete`); Phase 3 built & awaiting live playlist eval & review gate (as of 2026-12-20)
 - **Owner:** Piyush Patil
 - **License:** MIT (see [LICENSE](LICENSE) and ADR-014)
 - **Platform (v1):** Windows laptop, desktop app. Raspberry Pi and phone later.

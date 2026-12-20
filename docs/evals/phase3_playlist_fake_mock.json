@@ -1,0 +1,349 @@
+{
+  "date": "2026-12-20T16:28:57.843461+00:00",
+  "mode": "mock",
+  "dry_run": false,
+  "provider": "fake",
+  "model": "fake-tool-model",
+  "total": 18,
+  "passed": 18,
+  "failed": 0,
+  "avg_valid_track_rate": 100.0,
+  "size_accuracy": 100.0,
+  "total_duplicates_removed": 0,
+  "cases": [
+    {
+      "id": "pl_mood_chill_english",
+      "category": "mood",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 10,
+      "tracks_added": 10,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.6,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_mood_rainy_bollywood",
+      "category": "mood",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 10,
+      "tracks_added": 10,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_mood_happy_upbeat",
+      "category": "mood",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 8,
+      "tracks_added": 8,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_activity_workout",
+      "category": "activity",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 12,
+      "tracks_added": 12,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.4,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_activity_coding_focus",
+      "category": "activity",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 10,
+      "tracks_added": 10,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_activity_roadtrip",
+      "category": "activity",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 12,
+      "tracks_added": 12,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_activity_sleep",
+      "category": "activity",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 8,
+      "tracks_added": 8,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_genre_synthwave",
+      "category": "genre",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 8,
+      "tracks_added": 8,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_genre_classic_rock",
+      "category": "genre",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 10,
+      "tracks_added": 10,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 2.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_genre_lofi",
+      "category": "genre",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 8,
+      "tracks_added": 8,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_mix_hindi_english",
+      "category": "multilingual",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 10,
+      "tracks_added": 10,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_mix_marathi_hindi",
+      "category": "multilingual",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 10,
+      "tracks_added": 10,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_mix_marathi_melodies",
+      "category": "multilingual",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 8,
+      "tracks_added": 8,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_mix_trilingual",
+      "category": "multilingual",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 12,
+      "tracks_added": 12,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_taste_discovery_on",
+      "category": "taste",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 10,
+      "tracks_added": 10,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.3,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_taste_familiar_only",
+      "category": "taste",
+      "status": "created",
+      "expected_status": "created",
+      "passed": true,
+      "size_requested": 5,
+      "tracks_added": 5,
+      "valid_track_rate": 100.0,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": "eval_pl_1",
+      "latency_ms": 0.2,
+      "sample_tracks": [
+        "Familiar Song 1 by Artist 1",
+        "Familiar Song 2 by Artist 2",
+        "Familiar Song 3 by Artist 3"
+      ]
+    },
+    {
+      "id": "pl_size_unspecified",
+      "category": "policy_size",
+      "status": "needs_size",
+      "expected_status": "needs_size",
+      "passed": true,
+      "size_requested": null,
+      "tracks_added": 0,
+      "valid_track_rate": null,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": null,
+      "latency_ms": 0.0,
+      "sample_tracks": []
+    },
+    {
+      "id": "pl_suggested_needs_approval",
+      "category": "policy_approval",
+      "status": "needs_approval",
+      "expected_status": "needs_approval",
+      "passed": true,
+      "size_requested": 8,
+      "tracks_added": 0,
+      "valid_track_rate": null,
+      "unresolved_count": 0,
+      "duplicates_removed": 0,
+      "playlist_id": null,
+      "latency_ms": 0.0,
+      "sample_tracks": []
+    }
+  ]
+}

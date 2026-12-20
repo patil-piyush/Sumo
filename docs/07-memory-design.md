@@ -3,48 +3,39 @@
 ## Goals
 - Remember preferences, past commands and taste across sessions
 - Survive switching model providers with no loss or corruption
-- Stay simple to install and distribute (no separate database server)
+- Stay simple to install and distribute (single local SQLite file, zero separate servers)
 
-## Store
-- SQLite (single local file) plus a local vector index (sqlite-vec or Chroma; decide in Phase 3)
-- See ADR-007 for why not Neo4j or MongoDB
+## Store (ADR-007, ADR-021, ADR-022)
+- Single SQLite file (`src/memory/db.py`, WAL mode, foreign keys, forward-only `schema_version` migrations)
+- Vector index: **`sqlite-vec==0.1.9`** `vec0` virtual table (`memory_vectors`) loaded natively in Windows Python 3.14.10's built-in `sqlite3` (3.50.4) — no `pysqlite3-binary` required
+- Fixed local embedding model: **`nomic-embed-text`** (768-dim, ~274 MB, Apache-2.0 via Ollama `POST /api/embed`)
+- Re-embedding migration path: `embeddings_meta` stores `(note_id, embedding_model_id, dimensions, updated_at)`. Changing models runs `SqliteVecStore.reembed_all(embedder)` from the plain-text `memory_notes` table.
 
 ## Memory layers
-| Layer | Content | Written when | Used for |
+| Layer | Table | Content | Used for |
 |---|---|---|---|
-| Settings | App and agent settings | User changes settings | Behavior toggles |
-| Preferences | Stated likes/dislikes, languages, habits | User states or confirms | Personalizing playlists/replies |
-| Command log | Utterance, tool calls, outcome, time | Every turn | Context, debugging, "play what I played yesterday" |
-| Taste profile | Summary of top artists/tracks/genres/languages | Rebuilt periodically from Spotify data plus log | Playlist generation |
-| Semantic memory | Embedded notes and summaries | After notable turns | Retrieval for relevant context |
-| Conversation state | Current session turns | During a session | Short-term context |
+| Settings | `settings` | `new_songs_enabled=True` (ADR-012), `auto_create_playlists=False` (ADR-010), `default_playlist_size_policy="ask"` | Behavior toggles |
+| Preferences | `preferences` | Explicit likes/dislikes, languages, genres, artists, habits (user-visible & deletable) | Personalizing & dislike filtering |
+| Command log | `command_log` | Utterance, provider, model, tool calls, outcome, error code, latency | Context & auditing |
+| Taste profile | `taste_snapshots` | Structured summary + `confidence` (`low`/`medium`/`high`) & `confidence_note` | Playlist generation & personalization |
+| Playlist records | `playlists_created` | Spotify ID, name, prompt, requested vs added count, dropped candidates | History & auditing |
+| Semantic memory | `memory_notes` + `memory_vectors` + `embeddings_meta` | Plain-text notes + 768-dim cosine vectors | Similarity recall |
+| Conversation state | `conversations` + `messages` | Plain-text `user`/`assistant` turns | Short-term context |
 
-## Taste profile build
-- Inputs: Spotify top items (short/medium/long term), recently played, liked songs if available, command log signals (skips, repeats)
-- Output: structured summary (artists, genres, languages, moods, time-of-day patterns) plus a short text description
-- Rebuild on schedule (for example daily) or on demand; keep prior versions for comparison
-- **VERIFY** which Spotify taste endpoints are available in Development Mode
+## Taste profile build (`src/memory/taste.py`)
+- Sources: `get_top_artists`, `get_top_tracks`, `get_recently_played`, user playlists (`list_playlists` + `get_playlist_items`, handling `track`, `episode`, `local`, `unknown`), and optional supplied `liked_tracks` *(note: locked Phase 1 `SpotifyClient` does not include a list-saved-tracks endpoint; noted as optional future ADR)*.
+- Handles sparse data gracefully with an explicit `confidence` level (`low` / `medium` / `high`) and `confidence_note`.
+- Rebuilds on demand or when older than `max_age_hours` (default 24h), never on every command.
 
 ## Provider independence
-- Store plain text and structured fields only
-- Use one fixed local embedding model for all vectors; if it ever changes, re-embed from text
-- Never store provider-specific message formats; convert at the provider boundary
+- Only plain text and structured fields are stored; no provider-specific message blobs.
+- Verified by `tests/unit/test_memory_provider_swap.py`.
 
-## Retrieval policy
-- Always include: relevant settings/preferences and a short taste summary
-- Retrieve by similarity only when the request references the past or style ("like last time")
-- Keep injected memory short to protect small-model context limits
+## Retrieval policy (`src/memory/retrieval.py`)
+- **Always injected (budgeted):** up to 8 active preferences/dislikes and latest compact taste summary.
+- **Semantic recall trigger:** only runs vector similarity (`k=3`) when the utterance references memory, past turns, mood, vibe, taste, or playlists (`should_recall_semantic`).
+- **Context budget:** capped at `max_context_chars=1200` (~300 tokens) so memory never floods small local model contexts.
 
 ## Privacy and control
-- All memory is local
-- User can view, export and delete memory from settings
-- No audio stored
-- Spotify-derived data is used at inference time only (see docs/11)
-
-## Retention
-- Command log: keep full detail for a limited window, then summarize
-- Taste snapshots: keep a limited history
-- Exact windows are set in Phase 3 and exposed in settings
-
-## Schema
-- See engineering/data-model.md
+- All memory is local SQLite; secret-like patterns (`SPOTIFY_CLIENT_SECRET`, tokens, `Bearer`, private keys, `sk-...`) are rejected on write.
+- `MemoryService.export_all()` exports structured JSON (no secrets); `wipe_all()` clears all rows while preserving schema.
