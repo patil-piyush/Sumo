@@ -14,6 +14,7 @@ from src.spotify.errors import (
     PremiumRequiredError,
     QuotaExceededError,
     RateLimitError,
+    RestrictionViolatedError,
     ServerError,
     SpotifyError,
     UnauthorizedError,
@@ -70,6 +71,17 @@ def _make_client(
             403,
             {"error": {"status": 403, "message": "Insufficient scope"}},
             ForbiddenError,
+        ),
+        (
+            403,
+            {
+                "error": {
+                    "status": 403,
+                    "message": "Player command failed: Restriction violated",
+                    "reason": "UNKNOWN",
+                }
+            },
+            RestrictionViolatedError,
         ),
         (
             404,
@@ -181,3 +193,26 @@ def test_network_error_is_mapped() -> None:
     client = _make_client(handler)
     with pytest.raises(NetworkError):
         client.request("GET", "/me/player/devices")
+
+
+def test_restriction_violated_is_not_forbidden_and_preserves_reason() -> None:
+    assert not issubclass(RestrictionViolatedError, ForbiddenError)
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            403,
+            json={
+                "error": {
+                    "status": 403,
+                    "message": "Player command failed: Restriction violated",
+                    "reason": "skipping_prev_disallowed",
+                }
+            },
+        )
+
+    client = _make_client(handler)
+    with pytest.raises(RestrictionViolatedError) as exc_info:
+        client.request("POST", "/me/player/previous")
+    assert exc_info.value.code == "restriction_violated"
+    assert exc_info.value.restriction_reason == "skipping_prev_disallowed"
+    assert "skipping_prev_disallowed" in exc_info.value.message

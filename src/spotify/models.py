@@ -3,19 +3,33 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
 SearchType = Literal["track", "artist", "album", "playlist"]
 TimeRange = Literal["short_term", "medium_term", "long_term"]
 TopItemType = Literal["tracks", "artists"]
+ItemKind = Literal["track", "episode", "unknown"]
+
+T = TypeVar("T")
 
 
 class SpotifyModel(BaseModel):
     """Base model ignoring unknown Spotify fields for forward compatibility."""
 
     model_config = ConfigDict(extra="ignore", frozen=True)
+
+
+class Page(SpotifyModel, Generic[T]):  # noqa: UP046
+    """Paginated response wrapper preserving Spotify pagination metadata."""
+
+    items: tuple[T, ...] = ()
+    total: int | None = None
+    limit: int = 0
+    offset: int = 0
+    has_next: bool = False
+    next_url: str | None = None
 
 
 class Artist(SpotifyModel):
@@ -52,6 +66,27 @@ class Track(SpotifyModel):
     explicit: bool = False
     is_local: bool = False
     external_url: str | None = None
+
+
+class Episode(SpotifyModel):
+    """Spotify podcast/show episode."""
+
+    id: str
+    uri: str
+    name: str
+    show_name: str | None = None
+    duration_ms: int = 0
+    external_url: str | None = None
+
+
+class PlaylistItem(SpotifyModel):
+    """Typed entry in a playlist or playback queue (track, episode, or unknown)."""
+
+    item_type: ItemKind
+    track: Track | None = None
+    episode: Episode | None = None
+    added_at: str | None = None
+    is_local: bool = False
 
 
 class Playlist(SpotifyModel):
@@ -95,6 +130,13 @@ class PlaybackState(SpotifyModel):
     timestamp_ms: int | None = None
 
 
+class QueueState(SpotifyModel):
+    """Snapshot of the user's currently playing item and upcoming queue."""
+
+    currently_playing: PlaylistItem | None = None
+    queue: tuple[PlaylistItem, ...] = ()
+
+
 class RecentlyPlayedItem(SpotifyModel):
     """Single entry from the user's recently played history."""
 
@@ -103,12 +145,17 @@ class RecentlyPlayedItem(SpotifyModel):
 
 
 class SearchResult(SpotifyModel):
-    """Typed results returned by search()."""
+    """Typed results returned by search(), including per-type pagination totals."""
 
     tracks: tuple[Track, ...] = ()
     artists: tuple[Artist, ...] = ()
     albums: tuple[Album, ...] = ()
     playlists: tuple[Playlist, ...] = ()
+    tracks_total: int | None = None
+    artists_total: int | None = None
+    albums_total: int | None = None
+    playlists_total: int | None = None
+    limit_capped: bool = False
 
 
 class TokenData(SpotifyModel):

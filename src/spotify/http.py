@@ -18,6 +18,7 @@ from src.spotify.errors import (
     PremiumRequiredError,
     QuotaExceededError,
     RateLimitError,
+    RestrictionViolatedError,
     ServerError,
     SpotifyError,
     UnauthorizedError,
@@ -46,6 +47,24 @@ def _extract_error_details(response: httpx.Response) -> tuple[str, str]:
     return "", ""
 
 
+def _extract_restriction_reason(message: str, reason: str) -> str | None:
+    """Extract the specific disallowed-action reason from a Spotify restriction error."""
+    normalized_reason = reason.strip()
+    if normalized_reason and normalized_reason.upper() not in {
+        "UNKNOWN",
+        "RESTRICTION_VIOLATED",
+    }:
+        return normalized_reason
+
+    marker = "restriction violated:"
+    lower = message.lower()
+    if marker in lower:
+        idx = lower.index(marker) + len(marker)
+        tail = message[idx:].strip()
+        return tail or None
+    return None
+
+
 def _parse_retry_after(header_value: str | None) -> float | None:
     if not header_value:
         return None
@@ -69,6 +88,18 @@ def map_http_error(response: httpx.Response) -> SpotifyError:
     if status == 403:
         if reason_upper == "PREMIUM_REQUIRED" or "premium required" in message_lower:
             return PremiumRequiredError(status_code=status, reason=reason or "PREMIUM_REQUIRED")
+        if (
+            "restriction violated" in message_lower
+            or reason_upper == "RESTRICTION_VIOLATED"
+            or "player command failed" in message_lower
+        ):
+            restriction_reason = _extract_restriction_reason(message, reason)
+            return RestrictionViolatedError(
+                message or RestrictionViolatedError().message,
+                restriction_reason=restriction_reason,
+                status_code=status,
+                reason=reason or "RESTRICTION_VIOLATED",
+            )
         detail = f"Spotify denied access: {message}" if message else ForbiddenError().message
         return ForbiddenError(detail, status_code=status, reason=reason or None)
 

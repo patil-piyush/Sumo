@@ -115,6 +115,33 @@ class ForbiddenError(SpotifyError):
         super().__init__(message, status_code=status_code, reason=reason)
 
 
+class RestrictionViolatedError(SpotifyError):
+    """Raised when a player command violates Spotify's current playback state rules.
+
+    This is NOT a permission/scope failure (e.g. pausing when already paused, resuming
+    when already playing, or skipping previous with no track history).
+    """
+
+    code = "restriction_violated"
+
+    def __init__(
+        self,
+        message: str = "Spotify cannot perform that playback action in the current state.",
+        *,
+        restriction_reason: str | None = None,
+        status_code: int | None = 403,
+        reason: str | None = None,
+    ) -> None:
+        if restriction_reason and restriction_reason not in message:
+            message = f"{message} (reason: {restriction_reason})"
+        super().__init__(
+            message,
+            status_code=status_code,
+            reason=reason or restriction_reason or "RESTRICTION_VIOLATED",
+        )
+        self.restriction_reason = restriction_reason
+
+
 class RateLimitError(SpotifyError):
     """Raised when Spotify returns 429 Too Many Requests after retries or cap."""
 

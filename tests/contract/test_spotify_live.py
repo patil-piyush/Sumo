@@ -35,7 +35,7 @@ def test_live_devices_and_playlists(live_client: SpotifyClient) -> None:
     devices = live_client.get_devices()
     assert isinstance(devices, list)
     playlists = live_client.list_playlists(limit=5)
-    assert isinstance(playlists, list)
+    assert isinstance(playlists.items, tuple)
 
 
 @pytest.mark.live
@@ -43,6 +43,6 @@ def test_live_taste_endpoints(live_client: SpotifyClient) -> None:
     tracks = live_client.get_top_tracks(limit=5)
     artists = live_client.get_top_artists(limit=5)
     recent = live_client.get_recently_played(limit=5)
-    assert isinstance(tracks, list)
-    assert isinstance(artists, list)
-    assert isinstance(recent, list)
+    assert isinstance(tracks.items, tuple)
+    assert isinstance(artists.items, tuple)
+    assert isinstance(recent.items, tuple)
