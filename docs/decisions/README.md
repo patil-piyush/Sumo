@@ -29,6 +29,8 @@ One file per decision. Status values:
 | 018 | Provider-neutral chat and tool-calling interface | Accepted (delegated) |
 | 019 | LangGraph agent loop implementation | Accepted (delegated) |
 | 020 | Local Ollama model choice (provisional: qwen3:4b) | Accepted (owner) |
+| 021 | Fixed local embedding model (nomic-embed-text) | Accepted (delegated) |
+| 022 | Vector index (sqlite-vec in single-file SQLite) | Accepted (delegated) |
 
 ## Template
 - Title, Date, Status
