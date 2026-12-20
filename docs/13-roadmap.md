@@ -17,7 +17,7 @@ Rule: do not start a phase until the previous phase's acceptance criteria pass.
 - [x] Device discovery and clear no-device error
 - [x] Typed wrapper: search, play, pause, resume, next, previous, volume, shuffle
 - [x] Queue add, like/save, playlist list/create/add/remove/read, top items, recently played
-- [ ] Verify current endpoint availability and limits (**VERIFY** list in docs/04)
+- [x] Verify current endpoint availability and limits (**VERIFY** list in docs/04)
 - [x] Error taxonomy and rate-limit handling
 - Acceptance: a CLI script exercises every capability on the owner's account; premium-lapse and no-device errors are readable
 - Review gate: share the wrapper's function list for interface review
