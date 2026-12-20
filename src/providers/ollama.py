@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections.abc import Sequence
 from typing import Any
@@ -28,6 +29,24 @@ from src.providers.models import (
 )
 
 DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434"
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+
+
+def _strip_thinking_tags(text: str) -> str:
+    """Remove <think>...</think> reasoning blocks leaked into content by hybrid models."""
+    lower = text.lower()
+    if "<think>" not in lower and "</think>" not in lower:
+        return text.strip()
+    cleaned = _THINK_BLOCK_RE.sub("", text).strip()
+    lower = cleaned.lower()
+    # Ollama's Qwen3 template may inject `<think>\n` in the prompt, so content can start mid-thought
+    # and only contain a closing `</think>` tag.
+    if "</think>" in lower:
+        cleaned = cleaned[lower.index("</think>") + len("</think>") :].strip()
+        lower = cleaned.lower()
+    if "<think>" in lower:
+        cleaned = cleaned[: lower.index("<think>")].strip()
+    return cleaned
 
 
 def _serialize_message(message: Message) -> dict[str, Any]:
@@ -146,6 +165,7 @@ class OllamaProvider:
         num_ctx: int = 4096,
         timeout_seconds: float = 60.0,
         think: bool | None = None,
+        keep_alive: str = "10m",
         http_client: httpx.Client | None = None,
     ) -> None:
         self._model = model.strip()
@@ -155,6 +175,7 @@ class OllamaProvider:
         self._num_ctx = num_ctx
         self._timeout_seconds = timeout_seconds
         self._think = think
+        self._keep_alive = keep_alive
         self._owns_client = http_client is None
         self._http = (
             http_client if http_client is not None else httpx.Client(timeout=timeout_seconds)
@@ -258,6 +279,7 @@ class OllamaProvider:
             "model": self._model,
             "messages": [_serialize_message(m) for m in messages],
             "stream": False,
+            "keep_alive": self._keep_alive,
             "options": options,
         }
         if tools:
@@ -308,7 +330,7 @@ class OllamaProvider:
                 model=self._model,
             )
 
-        content = str(msg.get("content") or "")
+        content = _strip_thinking_tags(str(msg.get("content") or ""))
         tool_calls = _parse_tool_calls(msg.get("tool_calls"), model=self._model)
         prompt_tokens = payload.get("prompt_eval_count")
         completion_tokens = payload.get("eval_count")

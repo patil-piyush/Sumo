@@ -23,7 +23,14 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--num-ctx", type=int, default=4096)
     parser.add_argument("--debug", action="store_true", help="Print tool calls and latency")
     parser.add_argument(
-        "--no-think", action="store_true", help="Disable thinking mode if supported"
+        "--think",
+        action="store_true",
+        help="Enable thinking mode on hybrid models (slower; off by default for latency)",
+    )
+    parser.add_argument(
+        "--no-fast-path",
+        action="store_true",
+        help="Disable deterministic fast-path bypass for simple playback commands",
     )
     return parser
 
@@ -45,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
             model=args.model,
             host=cfg.ollama_host,
             num_ctx=args.num_ctx,
-            think=False if args.no_think else None,
+            think=bool(args.think),
         )
         if not provider.health_check():
             print(
@@ -59,7 +66,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         provider = FakeProvider()
 
-    agent = MusicAgent(provider, build_spotify_tools(spotify))
+    agent = MusicAgent(
+        provider,
+        build_spotify_tools(spotify),
+        enable_fast_path=not args.no_fast_path,
+    )
     history: list[Message] = []
     print(
         f"Sumo CLI ready (provider={provider.name}, model={provider.model}). Type 'exit' to quit."
@@ -81,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.debug:
                 print(
                     f"[debug] steps={turn.steps} latency={turn.latency_ms:.0f}ms "
+                    f"fast_path={turn.fast_path} "
                     f"halted={turn.halted_reason} error={turn.error_code}"
                 )
                 for call in turn.tool_calls:

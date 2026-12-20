@@ -30,9 +30,13 @@ class ToolResult(BaseModel):
 def _error_result(tool_name: str, exc: SpotifyError) -> ToolResult:
     """Map any Phase 1 SpotifyError to a clean, user-safe ToolResult."""
     data: dict[str, Any] = {}
+    message = exc.message
     reason = getattr(exc, "restriction_reason", None)
     if reason:
         data["restriction_reason"] = reason
+    if exc.code == "restriction_violated":
+        detail = f" ({reason})" if reason else ""
+        message = f"Spotify can't perform that action in the current playback state{detail}."
     available = getattr(exc, "available_devices", ())
     if available:
         data["available_devices"] = list(available)
@@ -43,7 +47,7 @@ def _error_result(tool_name: str, exc: SpotifyError) -> ToolResult:
         tool_name=tool_name,
         data=data,
         error_code=exc.code,
-        message=exc.message,
+        message=message,
     )
 
 
@@ -82,14 +86,23 @@ def _format_playlist_item(item: PlaylistItem) -> dict[str, Any]:
     }
 
 
-def _compute_confidence(query: str, title: str, artists: list[str], artist_hint: str) -> str:
+def _compute_confidence(
+    query: str,
+    title: str,
+    artists: list[str],
+    artist_hint: str,
+    *,
+    album_name: str | None = None,
+) -> str:
     q = query.strip().lower()
     t = title.strip().lower()
-    a_hint = artist_hint.strip().lower()
-    artist_match = (not a_hint) or any(a_hint in a.lower() for a in artists)
-    if t == q and artist_match:
+    hint = artist_hint.strip().lower()
+    hint_matches_artist = any(hint in a.lower() for a in artists) if hint else True
+    hint_matches_album = bool(hint and album_name and hint in album_name.lower())
+    hint_match = (not hint) or hint_matches_artist or hint_matches_album
+    if t == q and hint_match:
         return "high"
-    if (q in t or t in q) and artist_match:
+    if (q in t or t in q) and hint_match:
         return "medium"
     return "low"
 
@@ -105,7 +118,8 @@ class SearchMusicInput(BaseModel):
         default="track", description="Catalog item type to search."
     )
     artist_hint: str | None = Field(
-        default=None, description="Optional artist name to improve ranking/confidence."
+        default=None,
+        description="Optional artist, movie, or album name to improve ranking/confidence.",
     )
     limit: int = Field(default=5, ge=1, le=10, description="Max matches (Dev Mode cap is 10).")
 
@@ -205,9 +219,28 @@ class ToolSpec(BaseModel):
     )
 
 
+def _compact_schema(node: Any) -> Any:
+    """Strip verbose Pydantic JSON-schema keys (title, default, null anyOf) to shrink prompts."""
+    if isinstance(node, list):
+        return [_compact_schema(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    cleaned: dict[str, Any] = {}
+    for key, value in node.items():
+        if key in {"title", "default"}:
+            continue
+        if key == "anyOf" and isinstance(value, list):
+            non_null = [v for v in value if not (isinstance(v, dict) and v.get("type") == "null")]
+            if len(non_null) == 1 and isinstance(non_null[0], dict):
+                for nk, nv in _compact_schema(non_null[0]).items():
+                    cleaned[nk] = nv
+                continue
+        cleaned[key] = _compact_schema(value)
+    return cleaned
+
+
 def _def_from_model(name: str, description: str, model: type[BaseModel]) -> ToolDefinition:
-    schema = model.model_json_schema()
-    schema.pop("title", None)
+    schema = _compact_schema(model.model_json_schema())
     return ToolDefinition(name=name, description=description, parameters=schema)
 
 
@@ -251,7 +284,13 @@ def build_spotify_tools(spotify: SpotifyClient) -> dict[str, ToolSpec]:
                         "name": t.name,
                         "artists": artists,
                         "album": t.album.name if t.album else None,
-                        "confidence": _compute_confidence(parsed.query, t.name, artists, hint),
+                        "confidence": _compute_confidence(
+                            parsed.query,
+                            t.name,
+                            artists,
+                            hint,
+                            album_name=t.album.name if t.album else None,
+                        ),
                     }
                 )
             total = res.tracks_total
@@ -636,6 +675,46 @@ def build_spotify_tools(spotify: SpotifyClient) -> dict[str, ToolSpec]:
             message=f"Removed {len(parsed.track_uris)} track(s) from the playlist.",
         )
 
+    def list_devices(raw: dict[str, Any]) -> ToolResult:
+        parsed = _validate("list_devices", EmptyInput, raw)
+        if isinstance(parsed, ToolResult):
+            return parsed
+        try:
+            devices = spotify.get_devices()
+        except SpotifyError as exc:
+            return _error_result("list_devices", exc)
+        items = [
+            {
+                "id": d.id,
+                "name": d.name,
+                "type": d.type,
+                "is_active": d.is_active,
+                "is_restricted": d.is_restricted,
+                "volume_percent": d.volume_percent,
+                "supports_volume": d.supports_volume,
+            }
+            for d in devices
+        ]
+        if not items:
+            return ToolResult(
+                ok=True,
+                tool_name="list_devices",
+                data={"devices": [], "count": 0},
+                message="No Spotify Connect devices found. Open the Spotify app first.",
+            )
+        active_name = next((d.name for d in devices if d.is_active), None)
+        summary = f"Found {len(items)} device(s)"
+        if active_name:
+            summary += f"; active device is {active_name}."
+        else:
+            summary += "; none are currently active."
+        return ToolResult(
+            ok=True,
+            tool_name="list_devices",
+            data={"devices": items, "count": len(items), "active_device": active_name},
+            message=summary,
+        )
+
     def transfer_playback(raw: dict[str, Any]) -> ToolResult:
         parsed = _validate("transfer_playback", TransferPlaybackInput, raw)
         if isinstance(parsed, ToolResult):
@@ -691,7 +770,10 @@ def build_spotify_tools(spotify: SpotifyClient) -> dict[str, ToolSpec]:
         ToolSpec(
             definition=_def_from_model(
                 "search_music",
-                "Search Spotify for tracks, artists, albums, or playlists (max 10 results).",
+                (
+                    "Search Spotify for tracks, artists, albums, or playlists (max 10). "
+                    "Use type='artist' for 'play <artist>' and type='album' for albums."
+                ),
                 SearchMusicInput,
             ),
             handler=search_music,
@@ -880,6 +962,14 @@ def build_spotify_tools(spotify: SpotifyClient) -> dict[str, ToolSpec]:
                 "server_error",
                 "network_error",
             ),
+        ),
+        ToolSpec(
+            definition=_def_from_model(
+                "list_devices",
+                "List available Spotify Connect playback devices and which one is active.",
+                EmptyInput,
+            ),
+            handler=list_devices,
         ),
         ToolSpec(
             definition=_def_from_model(

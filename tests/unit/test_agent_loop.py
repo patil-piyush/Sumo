@@ -9,7 +9,12 @@ from src.providers import ChatResponse, FakeProvider, MalformedToolCallError, To
 from src.spotify import SearchResult, Track
 
 
-def _agent_with_fake(provider: FakeProvider, *, max_steps: int = 6) -> tuple[MusicAgent, MagicMock]:
+def _agent_with_fake(
+    provider: FakeProvider,
+    *,
+    max_steps: int = 6,
+    enable_fast_path: bool = False,
+) -> tuple[MusicAgent, MagicMock]:
     sp = MagicMock()
     sp.pause.return_value = True
     sp.search.return_value = SearchResult(
@@ -17,7 +22,10 @@ def _agent_with_fake(provider: FakeProvider, *, max_steps: int = 6) -> tuple[Mus
         tracks_total=1,
     )
     tools = build_spotify_tools(sp)
-    return MusicAgent(provider, tools, max_steps=max_steps), sp
+    return (
+        MusicAgent(provider, tools, max_steps=max_steps, enable_fast_path=enable_fast_path),
+        sp,
+    )
 
 
 def test_agent_executes_tool_and_replies_truthfully() -> None:

@@ -159,3 +159,35 @@ def test_relative_volume_and_like_current_track() -> None:
     like_res = tools["like_track"].handler({})
     assert like_res.ok is True
     sp.like_track.assert_called_once_with("spotify:track:t9")
+
+
+def test_list_devices_tool_and_album_hint_confidence() -> None:
+    sp = _mock_spotify()
+    sp.get_devices.return_value = [
+        Device(id="d1", name="Laptop", type="Computer", is_active=True, volume_percent=50),
+        Device(id="d2", name="Phone", type="Smartphone", is_active=False, volume_percent=70),
+    ]
+    sp.search.return_value = SearchResult(
+        tracks=(
+            Track(
+                id="t4",
+                uri="spotify:track:t4",
+                name="Zingaat",
+                artists=(Artist(id="a3", uri="spotify:artist:a3", name="Ajay-Atul"),),
+                album=Album(id="al_s", uri="spotify:album:al_s", name="Sairat"),
+            ),
+        ),
+        tracks_total=1,
+    )
+    tools = build_spotify_tools(sp)
+
+    dev_res = tools["list_devices"].handler({})
+    assert dev_res.ok is True
+    assert dev_res.data["count"] == 2
+    assert dev_res.data["active_device"] == "Laptop"
+
+    s_res = tools["search_music"].handler(
+        {"query": "Zingaat", "type": "track", "artist_hint": "Sairat"}
+    )
+    assert s_res.ok is True
+    assert s_res.data["candidates"][0]["confidence"] == "high"

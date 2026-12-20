@@ -10,6 +10,7 @@ from typing import Any, Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.agent.fast_path import match_fast_path
 from src.agent.policy import MALFORMED_TOOL_RETRY_PROMPT, build_system_prompt
 from src.agent.tools import ToolResult, ToolSpec
 from src.providers import (
@@ -45,6 +46,7 @@ class AgentTurnResult(BaseModel):
     model: str = ""
     error_code: str | None = None
     halted_reason: str | None = None
+    fast_path: bool = False
 
 
 class _AgentState(TypedDict):
@@ -77,12 +79,14 @@ class MusicAgent:
         *,
         max_steps: int = 6,
         generation_config: GenerationConfig | None = None,
+        enable_fast_path: bool = True,
     ) -> None:
         self._provider = provider
         self._tools = dict(tools)
         self._tool_defs = tuple(spec.definition for spec in self._tools.values())
         self._max_steps = max(1, max_steps)
         self._generation_config = generation_config
+        self._enable_fast_path = enable_fast_path
         self._graph: Any = self._compile_graph()
 
     @property
@@ -256,7 +260,9 @@ class MusicAgent:
                     role="tool",
                     tool_call_id=call.id,
                     tool_name=call.name,
-                    content=json.dumps(result.model_dump(), ensure_ascii=False),
+                    content=json.dumps(
+                        result.model_dump(mode="json"), ensure_ascii=False, default=str
+                    ),
                 )
             )
 
@@ -309,6 +315,31 @@ class MusicAgent:
         playback_context: str = "",
     ) -> AgentTurnResult:
         """Process a single user utterance and return a structured, truthful turn result."""
+        started = time.perf_counter()
+
+        if self._enable_fast_path:
+            intent = match_fast_path(user_text)
+            if intent is not None and intent.tool_name in self._tools:
+                spec = self._tools[intent.tool_name]
+                result = spec.handler(intent.arguments)
+                latency_ms = (time.perf_counter() - started) * 1000.0
+                return AgentTurnResult(
+                    reply=result.message,
+                    tool_calls=(
+                        ExecutedToolCall(
+                            name=intent.tool_name,
+                            arguments=intent.arguments,
+                            result=result,
+                        ),
+                    ),
+                    steps=1,
+                    latency_ms=latency_ms,
+                    provider="fast_path",
+                    model="deterministic",
+                    error_code=result.error_code,
+                    fast_path=True,
+                )
+
         messages = [m for m in history if m.role != "system"]
         messages.append(Message(role="user", content=user_text))
 
@@ -328,7 +359,6 @@ class MusicAgent:
             "done": False,
         }
 
-        started = time.perf_counter()
         final_state: _AgentState = self._graph.invoke(initial_state)
         latency_ms = (time.perf_counter() - started) * 1000.0
 
@@ -341,4 +371,5 @@ class MusicAgent:
             model=self._provider.model,
             error_code=final_state["error_code"],
             halted_reason=final_state["halted_reason"],
+            fast_path=False,
         )

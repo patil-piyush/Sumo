@@ -60,7 +60,13 @@ def build_mock_spotify(scenario: str) -> MagicMock:
     )
     track_omt = Track(id="t2", uri="spotify:track:t2", name="One More Time", artists=(daft,))
     track_thh = Track(id="t3", uri="spotify:track:t3", name="Tum Hi Ho", artists=(arijit,))
-    track_zin = Track(id="t4", uri="spotify:track:t4", name="Zingaat", artists=(ajay,))
+    track_zin = Track(
+        id="t4",
+        uri="spotify:track:t4",
+        name="Zingaat",
+        artists=(ajay,),
+        album=Album(id="al_sairat", uri="spotify:album:al_sairat", name="Sairat"),
+    )
     track_star = Track(id="t5", uri="spotify:track:t5", name="Starboy", artists=(daft,))
     playlist = Playlist(
         id="pl1",
@@ -97,6 +103,9 @@ def build_mock_spotify(scenario: str) -> MagicMock:
     )
     sp.like_track.side_effect = lambda u: u
     sp.unlike_track.side_effect = lambda u: u
+    sp.add_to_playlist.return_value = "snap_mock_add"
+    sp.remove_from_playlist.return_value = "snap_mock_remove"
+    sp.transfer_playback.return_value = None
 
     def _search(query: str, *, types: tuple[str, ...] = ("track",), **_kw: Any) -> SearchResult:
         q = query.lower()
@@ -569,6 +578,7 @@ def run_suite(
     host: str = "http://127.0.0.1:11434",
     num_ctx: int = 4096,
     think: bool | None = None,
+    enable_fast_path: bool = True,
 ) -> dict[str, Any]:
     """Run all selected golden cases and return a structured report dictionary."""
     results: list[dict[str, Any]] = []
@@ -599,7 +609,11 @@ def run_suite(
                 provider = owned_ollama
 
             try:
-                agent = MusicAgent(provider, build_spotify_tools(sp))
+                agent = MusicAgent(
+                    provider,
+                    build_spotify_tools(sp),
+                    enable_fast_path=enable_fast_path,
+                )
                 turn = agent.run_turn(case["utterance"])
             finally:
                 if owned_ollama is not None:
@@ -614,6 +628,7 @@ def run_suite(
                     "passed": passed,
                     "failures": failures,
                     "tools_called": [tc.name for tc in turn.tool_calls],
+                    "fast_path": turn.fast_path,
                     "latency_ms": round(turn.latency_ms, 1),
                     "reply": turn.reply,
                 }
@@ -636,6 +651,9 @@ def run_suite(
         "mode": mode,
         "provider": provider_kind,
         "model": model,
+        "fast_path_enabled": enable_fast_path,
+        "num_ctx": num_ctx,
+        "think": think,
         "total": total,
         "passed": passed_count,
         "failed": total - passed_count,
@@ -672,6 +690,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--host", default="http://127.0.0.1:11434")
     parser.add_argument("--num-ctx", type=int, default=4096)
     parser.add_argument("--no-think", action="store_true")
+    parser.add_argument(
+        "--no-fast-path",
+        action="store_true",
+        help="Disable deterministic fast-path router to measure pure LLM latency and accuracy",
+    )
     parser.add_argument("--out", type=Path, default=None, help="Save JSON report to this path")
     args = parser.parse_args(argv)
 
@@ -684,6 +707,7 @@ def main(argv: list[str] | None = None) -> int:
         host=args.host,
         num_ctx=args.num_ctx,
         think=False if args.no_think else None,
+        enable_fast_path=not args.no_fast_path,
     )
     _print_report(report)
     if args.out is not None:

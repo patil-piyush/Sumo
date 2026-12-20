@@ -133,3 +133,26 @@ def test_chat_malformed_tool_call_raises_normalized_error() -> None:
 
     with pytest.raises(MalformedToolCallError, match="invalid JSON"):
         _make_provider(bad_json_handler).chat([Message(role="user", content="play song")])
+
+
+def test_chat_strips_leaked_thinking_tags_and_sends_keep_alive() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal captured
+        captured = json.loads(request.content.decode("utf-8"))
+        return httpx.Response(
+            200,
+            json={
+                "model": "qwen3:4b",
+                "message": {
+                    "role": "assistant",
+                    "content": "Internal reasoning here.\n</think>\n\nMusic paused.",
+                },
+            },
+        )
+
+    provider = _make_provider(handler)
+    resp = provider.chat([Message(role="user", content="pause")])
+    assert captured["keep_alive"] == "10m"
+    assert resp.content == "Music paused."
