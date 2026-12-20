@@ -26,6 +26,8 @@ One file per decision. Status values:
 | 015 | Open source with no multi-user accounts | Accepted (owner) |
 | 016 | HTTP client library (httpx) | Accepted (delegated) |
 | 017 | Token storage (keyring / OS credential store) | Accepted (delegated) |
+| 018 | Provider-neutral chat and tool-calling interface | Accepted (delegated) |
+| 019 | LangGraph agent loop implementation | Accepted (delegated) |
 
 ## Template
 - Title, Date, Status

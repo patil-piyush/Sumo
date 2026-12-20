@@ -1,5 +1,5 @@
 # providers
-- Responsibility: LLM provider interface and adapters (Ollama, OpenAI, Gemini, Claude)
-- Interface: normalized messages, tool calls, errors, capability flags
-- Must not: know about music, Spotify or memory
-- See: docs/08-llm-providers.md
+- Responsibility: provider-neutral chat/tool-calling interface, normalized errors, `FakeProvider`, and local `OllamaProvider` adapter (ADR-008)
+- Public interface: `LLMProvider`, `OllamaProvider`, `FakeProvider`, `Message`, `ToolCall`, `ToolDefinition`, `ChatResponse`, `GenerationConfig`, `ProviderCapabilities`, `ProviderError` subclasses
+- Must not: import `agent`, `api`, `memory`, `spotify`, or `voice`; contain prompt or agent policy logic
+- See: `docs/08-llm-providers.md`, ADR-008, ADR-018
