@@ -28,6 +28,7 @@ One file per decision. Status values:
 | 017 | Token storage (keyring / OS credential store) | Accepted (delegated) |
 | 018 | Provider-neutral chat and tool-calling interface | Accepted (delegated) |
 | 019 | LangGraph agent loop implementation | Accepted (delegated) |
+| 020 | Local Ollama model choice (provisional: qwen3:4b) | Accepted (owner) |
 
 ## Template
 - Title, Date, Status

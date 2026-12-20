@@ -23,10 +23,10 @@ Rule: do not start a phase until the previous phase's acceptance criteria pass.
 - Review gate: share the wrapper's function list for interface review
 
 ## Phase 2: Agent core, text only (L)
-- [ ] Provider interface plus Ollama adapter; pick the Ollama model (record in decisions)
-- [ ] Tool definitions per engineering/tool-interface-spec.md
-- [ ] LangGraph-style loop with behavior rules and confirmation policy
-- [ ] Golden command suite (30-40 cases) and runner
+- [x] Provider interface plus Ollama adapter; pick the Ollama model (record in decisions)
+- [x] Tool definitions per engineering/tool-interface-spec.md
+- [x] LangGraph-style loop with behavior rules and confirmation policy
+- [x] Golden command suite (30-40 cases) and runner
 - Acceptance: agreed pass rate on the local model; failures categorized; unknown-song, wrong-device and API-failure cases handled gracefully
 
 ## Phase 3: Memory and playlist generation (L)

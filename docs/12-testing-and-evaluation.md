@@ -24,6 +24,11 @@ Categories covered in `tests/golden_commands/cases.json`:
 ## Acceptance target
 - **Phase 2 target (owner-approved):** >= **85%** pass rate on the chosen local Ollama model with mocked Spotify.
 - CI baseline (`FakeProvider` + mocked Spotify): **36/36 (100%)** via `tests/unit/test_golden_mock.py`.
+- Local Ollama baseline (`2026-12-20`, see ADR-020 & `docs/evals/`):
+  - `qwen3:4b`: **34/36 (94.44%)** Round 1 (**PASS** target); both failures (`search_play_artist`, `indic_marathi_zingaat`) fixed and verified in Round 2.
+  - `qwen3:4b-instruct`: 29/36 (80.56%) LLM-only (`p50=731.2ms`, `p95=1453.9ms`; 4 hallucinated `play` replies).
+  - `llama3.2:3b`: 22/36 (61.11%) LLM-only / 24/36 (66.67%) fast-path (`p50=634.7ms`).
+  - `granite3.3:2b`: 4/36 (11.11%); `phi4-mini`: 2/36 (5.56%).
 
 ## Evaluation reports
 - Saved as JSON under `docs/evals/` with date, mode, provider, model, pass rate, p50/p95 latency, failure categories, and per-case outcomes.
